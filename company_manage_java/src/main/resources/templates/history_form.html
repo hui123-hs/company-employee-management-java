@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' · 公司员工管理系统'">新增变动记录 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+      <div class="alert alert-error" th:if="${error != null}" th:text="${error}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>新增变动记录</h1>
+          <p>为员工登记任职变动。记录字段包括变动类型、部门、岗位及起止日期，结束日期不得早于开始日期。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">填写变动信息</h3>
+        <form method="post" th:action="@{/history/add}">
+          <div class="form-grid">
+            <div class="field">
+              <label for="eno">员工<span class="req">*</span></label>
+              <select id="eno" name="eno" required>
+                <option value="">请选择员工</option>
+                <option th:each="e : ${employees}" th:value="${e.eno}"
+                        th:text="${e.eno + '　' + e.ename}"
+                        th:selected="${form.eno == e.eno}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="changeType">变动类型<span class="req">*</span></label>
+              <select id="changeType" name="changeType">
+                <option th:each="c : ${changeTypes}" th:value="${c}" th:text="${c}"
+                        th:selected="${form.changeType == c}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dno">部门<span class="req">*</span></label>
+              <select id="dno" name="dno">
+                <option th:each="d : ${depts}" th:value="${d.dno}" th:text="${d.dname}"
+                        th:selected="${form.dno == d.dno}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="posno">岗位<span class="req">*</span></label>
+              <select id="posno" name="posno">
+                <option th:each="p : ${positions}" th:value="${p.posno}"
+                        th:text="${p.posname + '（' + p.posno + '）'}"
+                        th:selected="${form.posno == p.posno}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="startDate">开始日期<span class="req">*</span></label>
+              <input id="startDate" name="startDate" type="date" th:value="${form.startDate}">
+            </div>
+            <div class="field">
+              <label for="endDate">结束日期</label>
+              <input id="endDate" name="endDate" type="date" th:value="${form.endDate}">
+              <div class="form-hint">当前仍在任时可留空；输出时显示为“至今”</div>
+            </div>
+            <div class="field full">
+              <label for="remark">备注</label>
+              <textarea id="remark" name="remark" rows="3" maxlength="200"
+                        th:text="${form.remark}"
+                        style="width:100%;padding:8px 11px;border:1px solid #d8e0ed;border-radius:8px;font-family:inherit;font-size:13px;resize:vertical"
+                        placeholder="可选，如晋升原因、调岗说明"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">保存变动记录</button>
+            <a class="btn btn-light" th:href="@{/history}">取消</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

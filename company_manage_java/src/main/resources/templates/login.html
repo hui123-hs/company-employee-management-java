@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="auth-body">
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo">HR</div>
+      <div>
+        <h1>公司员工管理系统</h1>
+        <p class="auth-sub">组织架构 · 员工档案 · 任职变动一体化管理</p>
+      </div>
+    </div>
+
+    <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+    <div class="alert alert-error" th:if="${error != null}" th:text="${error}"></div>
+
+    <form method="post" th:action="@{/login}">
+      <div class="auth-field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" type="text"
+               th:value="${form != null ? form.username : ''}"
+               placeholder="请输入用户名" autocomplete="username" required>
+      </div>
+      <div class="auth-field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password"
+               placeholder="请输入密码" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-block" type="submit">登 录</button>
+    </form>
+
+    <div class="auth-foot">还没有账号？<a th:href="@{/register}">立即注册</a></div>
+
+    <div class="demo-hint">
+      演示账号：管理员 admin / admin123<br>
+      人事专员 hr_li / hr123456　　普通员工 staff_wj / emp123456
+    </div>
+  </div>
+</div>
+</body>
+</html>

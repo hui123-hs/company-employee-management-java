@@ -1,0 +1,23 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+
+spring:
+  application:
+    name: company-manage-java
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/company_manage?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&sslMode=DISABLED&allowPublicKeyRetrieval=true
+    username: root
+    password: "123456"
+  thymeleaf:
+    cache: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false

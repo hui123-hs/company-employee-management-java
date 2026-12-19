@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' · 公司员工管理系统'">部门管理 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>部门管理</h1>
+          <p>查看公司组织架构，支持按层级展示任意部门的上下级关系。</p>
+        </div>
+        <div class="head-actions" th:if="${canManage}">
+          <a class="btn" th:href="@{/departments/add}">新增部门</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">部门列表
+          <small th:text="'共 ' + ${total} + ' 个部门，其中顶级部门 ' + ${topCount} + ' 个'">共 10 个部门</small>
+        </h3>
+        <p class="count-note">按上级部门关系树形展示，删除部门时若仍有员工或下级部门引用，数据库外键将拒绝操作。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+            <tr>
+              <th>编号</th>
+              <th>部门名称</th>
+              <th>上级部门</th>
+              <th>电话</th>
+              <th>在岗人数</th>
+              <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${depts}">
+              <td class="mono" th:text="${d.dno}">D001</td>
+              <td>
+                <span class="tree-prefix" th:text="${d.prefix}"></span>
+                <span th:text="${d.dname}">总经理办公室</span>
+              </td>
+              <td>
+                <span th:if="${d.parentName != null}" th:text="${d.parentName}">技术研发部</span>
+                <span th:if="${d.parentName == null}" class="tag tag-blue">顶级部门</span>
+              </td>
+              <td th:text="${d.dphone != null ? d.dphone : '—'}">0510-88880001</td>
+              <td><b th:text="${d.headcount != null ? d.headcount : 0}">1</b></td>
+              <td th:if="${canManage}">
+                <div class="actions-cell">
+                  <a class="btn btn-light btn-xs" th:href="@{/departments/edit/{dno}(dno=${d.dno})}">修改</a>
+                  <form class="inline-form" method="post"
+                        th:action="@{/departments/delete/{dno}(dno=${d.dno})}"
+                        onsubmit="return confirm('确定删除该部门吗？若仍有员工或下级部门引用，数据库将拒绝删除。');">
+                    <button class="btn btn-danger btn-xs" type="submit">删除</button>
+                  </form>
+                </div>
+              </td>
+              <td th:unless="${canManage}">—</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

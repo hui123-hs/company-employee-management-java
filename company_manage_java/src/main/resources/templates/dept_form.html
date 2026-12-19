@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${(dept != null ? '修改部门' : '新增部门') + ' · 公司员工管理系统'}">新增部门 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+      <div class="alert alert-error" th:if="${error != null}" th:text="${error}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1 th:text="${dept != null ? '修改部门' : '新增部门'}">新增部门</h1>
+          <p>部门编号在公司内部唯一，部门名称不能与已有部门重复；上级部门决定组织架构层级。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" th:text="${dept != null ? '编辑部门信息' : '填写部门信息'}">填写部门信息</h3>
+        <form method="post" th:action="${formAction}">
+          <div class="form-grid">
+            <div class="field">
+              <label for="dno">部门编号<span class="req">*</span></label>
+              <input id="dno" name="dno" type="text" maxlength="4"
+                     th:value="${form.dno}" th:readonly="${dept != null}" placeholder="如 D011">
+              <div class="form-hint" th:if="${dept == null}">新增时自动生成，可改为 4 位以内编号</div>
+            </div>
+            <div class="field">
+              <label for="dname">部门名称<span class="req">*</span></label>
+              <input id="dname" name="dname" type="text" maxlength="40"
+                     th:value="${form.dname}" placeholder="如 数据分析组">
+            </div>
+            <div class="field">
+              <label for="parentDno">上级部门</label>
+              <select id="parentDno" name="parentDno">
+                <option value="">无上级部门（顶级部门）</option>
+                <option th:each="p : ${parents}"
+                        th:value="${p.dno}"
+                        th:text="${p.dname}"
+                        th:selected="${form.parentDno != null and form.parentDno == p.dno}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dphone">联系电话</label>
+              <input id="dphone" name="dphone" type="text" maxlength="20"
+                     th:value="${form.dphone}" placeholder="如 0510-88880011">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit" th:text="${dept != null ? '保存修改' : '添加部门'}">添加部门</button>
+            <a class="btn btn-light" th:href="@{/departments}">取消</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

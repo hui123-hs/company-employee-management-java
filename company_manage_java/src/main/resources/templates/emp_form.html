@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${(emp != null ? '修改员工' : '新增员工') + ' · 公司员工管理系统'}">新增员工 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+      <div class="alert alert-error" th:if="${error != null}" th:text="${error}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1 th:text="${emp != null ? '修改员工' : '新增员工'}">新增员工</h1>
+          <p>维护员工基本档案；工号和身份证号在员工表中唯一，离职日期不能早于入职日期。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" th:text="${emp != null ? '编辑员工档案' : '填写员工档案'}">填写员工档案</h3>
+        <form method="post" th:action="${formAction}">
+          <div class="form-grid">
+            <div class="field">
+              <label for="eno">工号<span class="req">*</span></label>
+              <input id="eno" name="eno" type="text" maxlength="5"
+                     th:value="${form.eno}" th:readonly="${emp != null}" placeholder="如 E0017">
+              <div class="form-hint" th:if="${emp == null}">新增时自动生成，可改为其他未占用工号</div>
+            </div>
+            <div class="field">
+              <label for="ename">姓名<span class="req">*</span></label>
+              <input id="ename" name="ename" type="text" maxlength="30"
+                     th:value="${form.ename}" placeholder="请输入员工姓名">
+            </div>
+            <div class="field">
+              <label for="gender">性别<span class="req">*</span></label>
+              <select id="gender" name="gender">
+                <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"
+                        th:selected="${form.gender == g}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="birthDate">出生日期<span class="req">*</span></label>
+              <input id="birthDate" name="birthDate" type="date" th:value="${form.birthDate}">
+            </div>
+            <div class="field">
+              <label for="idcard">身份证号<span class="req">*</span></label>
+              <input id="idcard" name="idcard" type="text" maxlength="18"
+                     th:value="${form.idcard}" placeholder="18 位身份证号">
+            </div>
+            <div class="field">
+              <label for="phone">手机号</label>
+              <input id="phone" name="phone" type="text" maxlength="20"
+                     th:value="${form.phone}" placeholder="可选">
+            </div>
+            <div class="field">
+              <label for="email">邮箱</label>
+              <input id="email" name="email" type="email" maxlength="60"
+                     th:value="${form.email}" placeholder="可选">
+            </div>
+            <div class="field">
+              <label for="dno">所属部门<span class="req">*</span></label>
+              <select id="dno" name="dno">
+                <option th:each="d : ${depts}" th:value="${d.dno}" th:text="${d.dname}"
+                        th:selected="${form.dno == d.dno}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="posno">岗位<span class="req">*</span></label>
+              <select id="posno" name="posno">
+                <option th:each="p : ${positions}" th:value="${p.posno}"
+                        th:text="${p.posname + '（' + p.posno + '）'}"
+                        th:selected="${form.posno == p.posno}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hireDate">入职日期<span class="req">*</span></label>
+              <input id="hireDate" name="hireDate" type="date" th:value="${form.hireDate}">
+            </div>
+            <div class="field">
+              <label for="status">状态<span class="req">*</span></label>
+              <select id="status" name="status">
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                        th:selected="${form.status == s}"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="leaveDate">离职日期</label>
+              <input id="leaveDate" name="leaveDate" type="date" th:value="${form.leaveDate}">
+              <div class="form-hint">仅在离职时填写，且不能早于入职日期</div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit" th:text="${emp != null ? '保存修改' : '添加员工'}">添加员工</button>
+            <a class="btn btn-light" th:href="@{/employees}">取消</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

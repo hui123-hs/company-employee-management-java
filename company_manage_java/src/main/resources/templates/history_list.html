@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' · 公司员工管理系统'">任职变动 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>任职变动</h1>
+          <p>记录员工的入职、转正、调岗、晋升和离职轨迹，便于追溯岗位与部门变化。</p>
+        </div>
+        <div class="head-actions" th:if="${canManage}">
+          <a class="btn" th:href="@{/history/add}">新增变动记录</a>
+        </div>
+      </div>
+
+      <form class="filter-form" method="get" th:action="@{/history}">
+        <label for="q">关键字</label>
+        <input id="q" name="q" type="text" th:value="${q}" placeholder="工号 / 姓名">
+        <label for="changeType">变动类型</label>
+        <select id="changeType" name="changeType">
+          <option value="">全部类型</option>
+          <option th:each="c : ${changeTypes}" th:value="${c}" th:text="${c}"
+                  th:selected="${changeType == c}"></option>
+        </select>
+        <button class="btn" type="submit">查询</button>
+        <a class="btn btn-light" th:href="@{/history}">重置</a>
+      </form>
+
+      <div class="card">
+        <h3 class="card-title">变动记录
+          <small th:text="'共 ' + ${#lists.size(records)} + ' 条记录'">共 29 条记录</small>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+            <tr>
+              <th>变动号</th>
+              <th>工号</th>
+              <th>姓名</th>
+              <th>部门</th>
+              <th>岗位</th>
+              <th>类型</th>
+              <th>开始日期</th>
+              <th>结束日期</th>
+              <th>备注</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${records}">
+              <td class="mono" th:text="'H' + ${#numbers.formatInteger(r.hno, 3)}">H001</td>
+              <td class="mono" th:text="${r.eno}">E0001</td>
+              <td th:text="${r.ename}">张建国</td>
+              <td th:text="${r.dname}">总经理办公室</td>
+              <td th:text="${r.posname}">总经理</td>
+              <td>
+                <span class="tag"
+                      th:classappend="${r.changeType == '晋升' ? 'tag-purple' : (r.changeType == '转正' ? 'tag-green' : (r.changeType == '离职' ? 'tag-red' : (r.changeType == '调岗' ? 'tag-blue' : 'tag-gray')))}"
+                      th:text="${r.changeType}">入职</span>
+              </td>
+              <td th:text="${r.startDate}">2015-03-01</td>
+              <td th:text="${r.endDate != null ? r.endDate : '至今'}">至今</td>
+              <td th:text="${r.remark != null ? r.remark : '—'}">—</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(records)}">
+              <td colspan="9" class="timeline-note">没有符合条件的任职变动记录。</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

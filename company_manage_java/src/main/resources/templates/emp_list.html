@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' · 公司员工管理系统'">员工管理 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>员工管理</h1>
+          <p>按工号、姓名或手机号检索，并按部门和在职状态筛选员工档案。</p>
+        </div>
+        <div class="head-actions" th:if="${canManage}">
+          <a class="btn" th:href="@{/employees/add}">新增员工</a>
+        </div>
+      </div>
+
+      <form class="filter-form" method="get" th:action="@{/employees}">
+        <label for="q">关键字</label>
+        <input id="q" name="q" type="text" th:value="${q}" placeholder="工号 / 姓名 / 手机号">
+        <label for="dno">部门</label>
+        <select id="dno" name="dno">
+          <option value="">全部部门</option>
+          <option th:each="d : ${depts}"
+                  th:value="${d.dno}"
+                  th:text="${d.dname}"
+                  th:selected="${dno == d.dno}"></option>
+        </select>
+        <label for="status">状态</label>
+        <select id="status" name="status">
+          <option value="">全部状态</option>
+          <option th:each="s : ${statuses}"
+                  th:value="${s}"
+                  th:text="${s}"
+                  th:selected="${status == s}"></option>
+        </select>
+        <button class="btn" type="submit">查询</button>
+        <a class="btn btn-light" th:href="@{/employees}">重置</a>
+      </form>
+
+      <div class="card">
+        <h3 class="card-title">员工列表
+          <small th:text="'共 ' + ${#lists.size(employees)} + ' 条记录'">共 16 条记录</small>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+            <tr>
+              <th>工号</th>
+              <th>姓名</th>
+              <th>性别</th>
+              <th>年龄</th>
+              <th>部门</th>
+              <th>岗位</th>
+              <th>入职日期</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${employees}">
+              <td class="mono" th:text="${e.eno}">E0001</td>
+              <td><b th:text="${e.ename}">张建国</b></td>
+              <td th:text="${e.gender}">男</td>
+              <td th:text="${e.age != null ? e.age : '—'}">51</td>
+              <td th:text="${e.dname}">总经理办公室</td>
+              <td th:text="${e.posname}">总经理</td>
+              <td th:text="${e.hireDate}">2015-03-01</td>
+              <td>
+                <span class="tag"
+                      th:classappend="${e.status == '在职' ? 'tag-green' : (e.status == '试用' ? 'tag-amber' : 'tag-gray')}"
+                      th:text="${e.status}">在职</span>
+              </td>
+              <td th:if="${canManage}">
+                <a class="btn btn-light btn-xs" th:href="@{/employees/edit/{eno}(eno=${e.eno})}">修改</a>
+              </td>
+              <td th:unless="${canManage}">—</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(employees)}">
+              <td colspan="9" class="timeline-note">没有符合条件的员工记录。</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

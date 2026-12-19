@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar">
+  <div class="brand">
+    <div class="brand-logo">HR</div>
+    <div>
+      <div class="brand-name">公司员工管理系统</div>
+      <div class="brand-sub">Employee Management</div>
+    </div>
+  </div>
+
+  <div class="nav-title">工作台</div>
+  <a class="nav-item" th:classappend="${active == 'dashboard'} ? ' active' : ''" th:href="@{/}">首页概览</a>
+
+  <div class="nav-title">组织管理</div>
+  <a class="nav-item" th:classappend="${active == 'departments'} ? ' active' : ''" th:href="@{/departments}">部门管理</a>
+  <a class="nav-item" th:classappend="${active == 'employees'} ? ' active' : ''" th:href="@{/employees}">员工管理</a>
+  <a class="nav-item" th:classappend="${active == 'history'} ? ' active' : ''" th:href="@{/history}">任职变动</a>
+
+  <div th:if="${isAdmin}" class="nav-title">系统管理</div>
+  <a th:if="${isAdmin}" class="nav-item" th:classappend="${active == 'users'} ? ' active' : ''" th:href="@{/users}">账号管理</a>
+
+  <div class="sidebar-foot">
+    MySQL 8.4 · company_manage<br>
+    Spring Boot 3 + MyBatis-Plus
+  </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar">
+  <div>
+    <h2 th:text="${pageTitle}">工作台</h2>
+    <div class="crumb" th:text="${pageCrumb}">公司员工管理系统</div>
+  </div>
+  <div class="user-area">
+    <div class="user-chip">
+      <div class="avatar" th:text="${#strings.substring(session.ename, 0, 1)}">H</div>
+      <div>
+        <div class="user-name" th:text="${session.ename}">管理员</div>
+        <div class="user-role" th:text="${roleLabel.get(session.role)}">管理员</div>
+      </div>
+    </div>
+    <a class="btn btn-light" th:href="@{/logout}">退出</a>
+  </div>
+</header>
+</body>
+</html>

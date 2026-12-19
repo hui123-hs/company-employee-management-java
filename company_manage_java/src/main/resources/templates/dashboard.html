@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' · 公司员工管理系统'">工作台 · 公司员工管理系统</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="app-body">
+<div class="shell">
+  <aside class="sidebar" th:replace="~{fragments :: sidebar}"></aside>
+  <div class="main">
+    <header class="topbar" th:replace="~{fragments :: topbar}"></header>
+    <div class="content">
+      <div th:each="m : ${flashMessages}" th:class="'alert alert-' + ${m.category}" th:text="${m.message}"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>工作台</h1>
+          <p th:text="${today} + '　|　欢迎回来，' + ${session.ename} + '（' + ${roleLabel.get(session.role)} + '）'">2026年12月18日 星期五 | 欢迎回来</p>
+        </div>
+        <div class="head-actions" th:if="${canManage}">
+          <a class="btn btn-light" th:href="@{/departments/add}">新增部门</a>
+          <a class="btn" th:href="@{/employees/add}">新增员工</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card" style="--accent:#2563eb">
+          <div class="stat-label">部门总数</div>
+          <div class="stat-value" th:text="${stats.dept}">10</div>
+          <div class="stat-note">总经理办公室及下属部门、小组</div>
+        </div>
+        <div class="stat-card" style="--accent:#059669">
+          <div class="stat-label">在职员工</div>
+          <div class="stat-value" th:text="${stats.active}">13</div>
+          <div class="stat-note" th:text="'试用期 ' + ${stats.probation} + ' 人，离职归档 ' + ${stats.departed} + ' 人'">试用期 2 人，离职归档 1 人</div>
+        </div>
+        <div class="stat-card" style="--accent:#d97706">
+          <div class="stat-label">试用期员工</div>
+          <div class="stat-value" th:text="${stats.probation}">2</div>
+          <div class="stat-note">处于试用期考核阶段的在册员工</div>
+        </div>
+        <div class="stat-card" style="--accent:#7c3aed">
+          <div class="stat-label">任职变动记录</div>
+          <div class="stat-value" th:text="${stats.history}">29</div>
+          <div class="stat-note">入职 / 转正 / 调岗 / 晋升 / 离职</div>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h3 class="card-title">各部门在岗人数 <small th:text="${stats.active + stats.probation} + ' 人在岗'">15 人在岗</small></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+              <tr>
+                <th>部门编号</th>
+                <th>部门名称</th>
+                <th>在岗人数</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="d : ${deptHeads}">
+                <td class="mono" th:text="${d.dno}">D001</td>
+                <td th:text="${d.dname}">总经理办公室</td>
+                <td>
+                  <div class="bar-cell">
+                    <div class="bar" style="width:120px">
+                      <i th:style="|width:${d.headcount * 100 / maxHead}%|"></i>
+                    </div>
+                    <b th:text="${d.headcount}">1</b>
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">最近入职员工
+            <small><a th:href="@{/employees}" style="color:#2563eb">查看全部</a></small>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+              <tr>
+                <th>工号</th>
+                <th>姓名</th>
+                <th>部门</th>
+                <th>岗位</th>
+                <th>入职日期</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="e : ${recent}">
+                <td class="mono" th:text="${e.eno}">E0016</td>
+                <td th:text="${e.ename}">张伟</td>
+                <td th:text="${e.dname}">技术研发部</td>
+                <td th:text="${e.posname}">后端开发工程师</td>
+                <td th:text="${e.hireDate}">2026-01-01</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
